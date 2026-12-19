@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\ArquivoReservaController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ReservaController;
+use App\Http\Controllers\TriagemReservaController;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,9 +15,29 @@ Route::get('/up', function () {
     return response('ok', 200);
 })->name('health');
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::middleware('auth')->group(function () {
+    Route::resource('reservas', ReservaController::class)
+        ->only(['index', 'create', 'store', 'show']);
+
+    Route::post('/reservas/{reserva}/cancelar', [ReservaController::class, 'cancelar'])
+        ->name('reservas.cancelar');
+
+    Route::get('/reservas/{reserva}/termo-responsabilidade', [ReservaController::class, 'termoResponsabilidade'])
+        ->name('reservas.termo-responsabilidade');
+
+    Route::get('/reservas/{reserva}/arquivo/{campo}', [ArquivoReservaController::class, 'download'])
+        ->whereIn('campo', ['programacao', 'thumbnail'])
+        ->name('reservas.arquivo');
+
+    Route::prefix('equipe')->name('equipe.')->group(function () {
+        Route::get('/reservas', [TriagemReservaController::class, 'index'])
+            ->name('reservas.index');
+        Route::patch('/reservas/{reserva}/triagem', [TriagemReservaController::class, 'atualizar'])
+            ->name('reservas.triagem');
+    });
+});
 
 if (app()->environment('local')) {
     Route::get('/dev-login', function () {
@@ -58,7 +82,6 @@ if (app()->environment('local')) {
             ]
         );
 
-        // Garante permissões padrão do senhaunica-socialite e papéis da app
         $user->criarPermissoesPadrao();
         foreach ($dados['roles'] as $roleName) {
             Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);

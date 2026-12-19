@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Reserva;
 use App\Models\User;
+use App\Policies\ReservaPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -14,7 +16,7 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        // Registraremos ReservaPolicy na Fase 1
+        Reserva::class => ReservaPolicy::class,
     ];
 
     /**
@@ -22,6 +24,8 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->registerPolicies();
+
         Gate::define('equipe-auditorio', function (User $user): bool {
             return $user->hasAnyRole(['equipe-auditorio', 'admin'])
                 || $user->can('admin');

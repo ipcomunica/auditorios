@@ -1,0 +1,343 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\StatusReserva;
+use App\Models\Auditorio;
+use App\Models\Reserva;
+use App\Models\ReservaHistorico;
+use App\Models\ReservaHorario;
+use Illuminate\Database\Seeder;
+
+class Reservas2027Seeder extends Seeder
+{
+    /**
+     * Importação idempotente apenas das 10 reservas ativas de 2027 da planilha legada
+     * (5 confirmadas e 5 pré-reservadas; histórico anterior a 2027 ignorado).
+     */
+    public function run(): void
+    {
+        $carolina = Auditorio::where('slug', 'carolina-bori')->firstOrFail();
+        $aurora = Auditorio::where('slug', 'aurora-furtado')->firstOrFail();
+
+        $registros = [
+            [
+                'protocolo' => 'AUD-2027-IMP-01',
+                'auditorio_id' => $carolina->id,
+                'status' => StatusReserva::Confirmada,
+                'responsavel_nome' => 'Aline Souza Martins',
+                'responsavel_nusp' => '7910471',
+                'departamento' => 'PSC',
+                'telefone' => '11 930074003',
+                'email_contato' => 'asmartins@usp.br',
+                'titulo' => 'Psicanálise, Política e Sociedade: perspectivas e desafios da pesquisa com mulheres',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => false,
+                'inscricao_tipo' => 'gratuita',
+                'publico_estimado' => 150,
+                'uso_vao_livre' => true,
+                'coffee_break' => false,
+                'recursos' => ['Microfones', 'Projetor'],
+                'deseja_divulgacao' => true,
+                'possui_audiovisual' => true,
+                'tipo_audiovisual' => 'transmissao',
+                'justificativa_transmissao' => 'Evento do Psopol — Laboratório de Psicanálise, Sociedade e Política em comemoração ao Dia da Mulher (8 de Março).',
+                'descricao_youtube' => 'Psicanálise, Política e Sociedade: perspectivas e desafios da pesquisa com mulheres - Evento do Psopol - Laboratório de Psicanálise, Sociedade e Política em comemoração ao dia da Mulher.',
+                'links_transmissao' => 'https://youtube.com/live/u8TzFeBvASM?feature=share',
+                'observacao_equipe' => 'Importada da planilha legada (confirmada em 06/10/2026 por coordep@usp.br).',
+                'decidido_em' => '2026-10-06 19:39:00',
+                'horarios' => [
+                    ['data' => '2027-03-08', 'hora_inicio' => '08:00:00', 'hora_fim' => '18:00:00', 'link_transmissao' => 'https://youtube.com/live/u8TzFeBvASM?feature=share'],
+                    ['data' => '2027-03-09', 'hora_inicio' => '08:00:00', 'hora_fim' => '18:00:00', 'link_transmissao' => null],
+                ],
+            ],
+            [
+                'protocolo' => 'AUD-2027-IMP-02',
+                'auditorio_id' => $carolina->id,
+                'status' => StatusReserva::Confirmada,
+                'responsavel_nome' => 'Aline Souza Martins',
+                'responsavel_nusp' => '7910471',
+                'departamento' => 'PSC',
+                'telefone' => '11 930074003',
+                'email_contato' => 'asmartins@usp.br',
+                'titulo' => 'Estrangeiro: Resistências e existências na contemporaneidade',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => true,
+                'outra_instituicao_nome' => 'Cátedra Edward Said (Unifesp – São Paulo, Brasil)',
+                'inscricao_tipo' => 'gratuita',
+                'publico_estimado' => 120,
+                'uso_vao_livre' => false,
+                'coffee_break' => false,
+                'recursos' => ['Microfones'],
+                'deseja_divulgacao' => true,
+                'possui_audiovisual' => true,
+                'tipo_audiovisual' => 'transmissao_gravacao',
+                'justificativa_transmissao' => 'Parceria entre o Laboratório de Psicanálise, Sociedade e Política (Psopol) e a Cátedra Edward Said (Unifesp) com palestrantes nacionais e internacionais.',
+                'descricao_youtube' => 'A Cátedra Edward Said (Unifesp-São Paulo/Brasil) e o Laboratório de Psicanálise, Sociedade e Política - PSOPOL (IP-USP) realizam o congresso “Estrangeiro: resistências e existências na contemporaneidade”, de 23 a 25 de junho de 2027.',
+                'observacao_equipe' => 'Importada da planilha legada (confirmada em 01/12/2026 por coordep@usp.br; link do YouTube ainda pendente de criação).',
+                'decidido_em' => '2026-12-01 10:38:00',
+                'horarios' => [
+                    ['data' => '2027-06-23', 'hora_inicio' => '08:00:00', 'hora_fim' => '18:00:00', 'link_transmissao' => null],
+                    ['data' => '2027-06-24', 'hora_inicio' => '08:00:00', 'hora_fim' => '18:00:00', 'link_transmissao' => null],
+                    ['data' => '2027-06-25', 'hora_inicio' => '08:00:00', 'hora_fim' => '18:00:00', 'link_transmissao' => null],
+                ],
+            ],
+            [
+                'protocolo' => 'AUD-2027-IMP-03',
+                'auditorio_id' => $carolina->id,
+                'status' => StatusReserva::Confirmada,
+                'responsavel_nome' => 'Marilene Proença Rebello de Souza',
+                'responsavel_nusp' => '2662819',
+                'departamento' => 'PSA',
+                'telefone' => '11 996355072',
+                'email_contato' => 'mprdsouz@usp.br',
+                'titulo' => 'IX Seminário Internacional Ignacio Martín-Baró e América Latina',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => false,
+                'inscricao_tipo' => 'gratuita',
+                'publico_estimado' => 200,
+                'uso_vao_livre' => true,
+                'coffee_break' => true,
+                'recursos' => ['Microfones', 'Projetor'],
+                'deseja_divulgacao' => true,
+                'possui_audiovisual' => true,
+                'tipo_audiovisual' => 'transmissao',
+                'justificativa_transmissao' => 'Haverá participação de palestrantes online e divulgação para vários estados e países.',
+                'descricao_youtube' => 'O IX Seminário Internacional Ignacio Martín-Baró e a América Latina tem como objetivo reunir pesquisadoras, pesquisadores, estudantes e militantes sociais para refletir criticamente sobre a atualidade do pensamento de Martín-Baró.',
+                'alertas_regra' => ['A data 04/12/2027 cai em fim de semana (sábado).'],
+                'links_transmissao' => 'https://youtube.com/live/YbMA4z3H6tM?feature=share',
+                'observacao_equipe' => 'Importada da planilha legada (exceção de sábado autorizada e confirmada em 02/12/2026 por coordep@usp.br).',
+                'decidido_em' => '2026-12-02 18:15:00',
+                'horarios' => [
+                    ['data' => '2027-12-04', 'hora_inicio' => '08:30:00', 'hora_fim' => '12:00:00', 'link_transmissao' => 'https://youtube.com/live/YbMA4z3H6tM?feature=share'],
+                ],
+            ],
+            [
+                'protocolo' => 'AUD-2027-IMP-04',
+                'auditorio_id' => $aurora->id,
+                'status' => StatusReserva::Confirmada,
+                'responsavel_nome' => 'Belinda Mandelbaum',
+                'responsavel_nusp' => '565140',
+                'departamento' => 'PST',
+                'telefone' => '11 99853-8678',
+                'email_contato' => 'belmande@usp.br',
+                'titulo' => 'Palestra "As origens ontogenéticas do preconceito"',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => false,
+                'inscricao_tipo' => 'gratuita',
+                'publico_estimado' => 30,
+                'uso_vao_livre' => false,
+                'coffee_break' => false,
+                'recursos' => ['Microfones', 'Projetor', 'Flipchart'],
+                'deseja_divulgacao' => true,
+                'possui_audiovisual' => true,
+                'tipo_audiovisual' => 'transmissao',
+                'justificativa_transmissao' => 'A transmissão pode ampliar o acesso a interessados que não possam estar presencialmente na palestra.',
+                'descricao_youtube' => 'As origens ontogenéticas do preconceito — Prof. Gil Diesendruck (Bar-Ilan University).',
+                'observacao_equipe' => 'Importada da planilha legada (confirmada em 01/12/2026 por coordep@usp.br; link do YouTube ainda pendente de criação).',
+                'decidido_em' => '2026-12-01 18:20:00',
+                'horarios' => [
+                    ['data' => '2027-03-17', 'hora_inicio' => '09:00:00', 'hora_fim' => '11:00:00', 'link_transmissao' => null],
+                ],
+            ],
+            [
+                'protocolo' => 'AUD-2027-IMP-05',
+                'auditorio_id' => $carolina->id,
+                'status' => StatusReserva::PreReserva,
+                'responsavel_nome' => 'Ana Luíza Alves Marquete',
+                'responsavel_nusp' => '17862719',
+                'departamento' => 'Corpo Discente / CAII / Coletivos',
+                'departamento_outro' => 'Coletivo Lígia Amaral (Coletivo PcD e Neurodivergente do IPUSP)',
+                'telefone' => '+55 (11) 94815-7752',
+                'email_contato' => 'analuiza.marquete@usp.br',
+                'titulo' => 'Evento Inaugural do Coletivo Lígia Amaral',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => false,
+                'inscricao_tipo' => 'gratuita',
+                'publico_estimado' => 120,
+                'uso_vao_livre' => false,
+                'coffee_break' => false,
+                'recursos' => ['Microfones', 'Projetor'],
+                'deseja_divulgacao' => false,
+                'possui_audiovisual' => true,
+                'tipo_audiovisual' => 'transmissao_gravacao',
+                'justificativa_transmissao' => 'Garantir acessibilidade do evento inaugural do Coletivo Lígia Amaral e registrar a memória da luta anticapacitista no IPUSP.',
+                'descricao_youtube' => 'Evento Inaugural do Coletivo Lígia Amaral — IPUSP | Apresentação, Memória e Luta Anticapacitista.',
+                'observacao_equipe' => 'Importada da planilha legada (pré-reservada em 02/12/2026).',
+                'horarios' => [
+                    ['data' => '2027-03-01', 'hora_inicio' => '13:30:00', 'hora_fim' => '16:00:00', 'link_transmissao' => null],
+                ],
+            ],
+            [
+                'protocolo' => 'AUD-2027-IMP-06',
+                'auditorio_id' => $carolina->id,
+                'status' => StatusReserva::PreReserva,
+                'responsavel_nome' => 'Juliana Pivatto e Franco',
+                'responsavel_nusp' => '14655084',
+                'departamento' => 'Corpo Discente / CAII / Coletivos',
+                'telefone' => '+55 (11) 97299-0080',
+                'email_contato' => 'recepcao.ipusp@gmail.com',
+                'titulo' => 'Aula Magna - Semana de Recepção 2027',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => false,
+                'inscricao_tipo' => 'gratuita',
+                'publico_estimado' => 130,
+                'uso_vao_livre' => true,
+                'coffee_break' => true,
+                'recursos' => ['Microfones', 'Projetor', 'Exibição de filmes, música ou Prezi (atenção para direitos autorais)'],
+                'observacoes_horario' => 'Haverá entrada cultural com o Chorusp no vão do G (09h–09h30), Aula Magna (09h30–11h) e coffee break (11h–11h30).',
+                'deseja_divulgacao' => false,
+                'possui_audiovisual' => false,
+                'observacao_equipe' => 'Importada da planilha legada (pré-reservada em 15/12/2026).',
+                'horarios' => [
+                    ['data' => '2027-03-01', 'hora_inicio' => '09:00:00', 'hora_fim' => '11:30:00', 'link_transmissao' => null],
+                ],
+            ],
+            [
+                'protocolo' => 'AUD-2027-IMP-07',
+                'auditorio_id' => $carolina->id,
+                'status' => StatusReserva::PreReserva,
+                'responsavel_nome' => 'Juliana Pivatto e Franco',
+                'responsavel_nusp' => '14655084',
+                'departamento' => 'Corpo Discente / CAII / Coletivos',
+                'telefone' => '+55 (11) 97299-0080',
+                'email_contato' => 'recepcao.ipusp@gmail.com',
+                'titulo' => 'Bingo, Escuta Preta e IP Afro - Semana de Recepção 2027',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => false,
+                'inscricao_tipo' => 'sem_inscricao',
+                'publico_estimado' => 130,
+                'uso_vao_livre' => true,
+                'coffee_break' => false,
+                'recursos' => ['Microfones', 'Projetor', 'Exibição de filmes, música ou Prezi (atenção para direitos autorais)'],
+                'observacoes_horario' => 'Bingo no vão do G (09h–10h), Escuta Preta no Carolina Bori (10h–11h30) e IP Afro no vão do G (11h30–12h30).',
+                'deseja_divulgacao' => false,
+                'possui_audiovisual' => false,
+                'observacao_equipe' => 'Importada da planilha legada (pré-reservada em 15/12/2026).',
+                'horarios' => [
+                    ['data' => '2027-03-02', 'hora_inicio' => '09:00:00', 'hora_fim' => '12:00:00', 'link_transmissao' => null],
+                ],
+            ],
+            [
+                'protocolo' => 'AUD-2027-IMP-08',
+                'auditorio_id' => $carolina->id,
+                'status' => StatusReserva::PreReserva,
+                'responsavel_nome' => 'Juliana Pivatto e Franco',
+                'responsavel_nusp' => '14655084',
+                'departamento' => 'Corpo Discente / CAII / Coletivos',
+                'telefone' => '+55 (11) 97299-0080',
+                'email_contato' => 'recepcao.ipusp@gmail.com',
+                'titulo' => 'Sobrevivendo ao IP - Semana de Recepção 2027',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => false,
+                'inscricao_tipo' => 'sem_inscricao',
+                'publico_estimado' => 130,
+                'uso_vao_livre' => false,
+                'coffee_break' => false,
+                'recursos' => ['Microfones', 'Projetor', 'Flipchart', 'Exibição de filmes, música ou Prezi (atenção para direitos autorais)'],
+                'deseja_divulgacao' => false,
+                'possui_audiovisual' => false,
+                'observacao_equipe' => 'Importada da planilha legada (pré-reservada em 15/12/2026).',
+                'horarios' => [
+                    ['data' => '2027-03-05', 'hora_inicio' => '10:30:00', 'hora_fim' => '12:00:00', 'link_transmissao' => null],
+                ],
+            ],
+            [
+                'protocolo' => 'AUD-2027-IMP-09',
+                'auditorio_id' => $carolina->id,
+                'status' => StatusReserva::Confirmada,
+                'responsavel_nome' => 'Nelson da Silva Junior',
+                'responsavel_nusp' => '1264786',
+                'departamento' => 'PST',
+                'telefone' => '11-991521237',
+                'email_contato' => 'nelsonsj1961@gmail.com',
+                'titulo' => 'Graus de humanidade: Foucault, a psicanálise e as críticas de raça e gênero',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => true,
+                'outra_instituicao_nome' => 'Université Paris Cité e Instituto Sedes Sapientiae',
+                'inscricao_tipo' => 'gratuita',
+                'publico_estimado' => 150,
+                'uso_vao_livre' => true,
+                'coffee_break' => true,
+                'recursos' => ['Microfones'],
+                'deseja_divulgacao' => true,
+                'possui_audiovisual' => true,
+                'tipo_audiovisual' => 'transmissao_gravacao',
+                'justificativa_transmissao' => 'Trata-se de temática de interesse da população, deve ser aberto ao público.',
+                'descricao_youtube' => 'Colóquio "Graus de humanidade: Foucault, a psicanálise e as críticas de raça e gênero" — Organização: Nelson da Silva Junior (IP-USP / LATESFIP) e comissão organizadora.',
+                'observacao_equipe' => 'Importada da planilha legada (confirmada em 18/12/2026 por coordep@usp.br; link do YouTube ainda pendente de criação).',
+                'decidido_em' => '2026-12-18 15:25:00',
+                'horarios' => [
+                    ['data' => '2027-09-02', 'hora_inicio' => '08:00:00', 'hora_fim' => '18:00:00', 'link_transmissao' => null],
+                    ['data' => '2027-09-03', 'hora_inicio' => '08:00:00', 'hora_fim' => '18:00:00', 'link_transmissao' => null],
+                ],
+            ],
+            [
+                'protocolo' => 'AUD-2027-IMP-10',
+                'auditorio_id' => $carolina->id,
+                'status' => StatusReserva::PreReserva,
+                'responsavel_nome' => 'Ana Maria Loffredo',
+                'responsavel_nusp' => '2089772',
+                'departamento' => 'PSA',
+                'telefone' => '11 999571639',
+                'email_contato' => 'analoffredo@usp.br',
+                'titulo' => 'II Encontro Instituto de Psicologia USP e Sociedade Brasileira de Psicanálise de São Paulo',
+                'finalidade' => Reserva::FINALIDADES[0],
+                'outra_instituicao' => true,
+                'outra_instituicao_nome' => 'Sociedade Brasileira de Psicanálise de São Paulo - SBPSP',
+                'inscricao_tipo' => 'gratuita',
+                'publico_estimado' => 100,
+                'uso_vao_livre' => true,
+                'coffee_break' => true,
+                'recursos' => ['Microfones', 'Projetor', 'Flipchart', 'Exibição de filmes, música ou Prezi (atenção para direitos autorais)'],
+                'observacoes_horario' => 'Conferir horário de encerramento do dia 01/10 (na planilha legada constava 30/09 09h até 01/10 09h).',
+                'deseja_divulgacao' => true,
+                'possui_audiovisual' => true,
+                'tipo_audiovisual' => 'transmissao_gravacao',
+                'justificativa_transmissao' => 'Acesso para estudantes, profissionais e pesquisadores de fora de SP.',
+                'descricao_youtube' => 'Psicanálise e política: clínica, cultura e sofrimentos contemporâneos.',
+                'outras_infos_youtube' => 'Serão disponibilizadas posteriormente.',
+                'observacao_equipe' => 'Importada da planilha legada (pré-reservada em 18/12/2026).',
+                'horarios' => [
+                    ['data' => '2027-09-30', 'hora_inicio' => '09:00:00', 'hora_fim' => '18:00:00', 'link_transmissao' => null],
+                    ['data' => '2027-10-01', 'hora_inicio' => '09:00:00', 'hora_fim' => '18:00:00', 'link_transmissao' => null],
+                ],
+            ],
+        ];
+
+        foreach ($registros as $item) {
+            $horarios = $item['horarios'];
+            unset($item['horarios']);
+
+            $existe = Reserva::where('protocolo', $item['protocolo'])->exists();
+            if ($existe) {
+                continue;
+            }
+
+            $reserva = Reserva::create(array_merge([
+                'aceite_normas' => true,
+                'aceite_termos_imagem' => (bool) ($item['possui_audiovisual'] ?? false),
+                'aceite_termos_em' => now(),
+            ], $item));
+
+            foreach ($horarios as $h) {
+                ReservaHorario::create([
+                    'reserva_id' => $reserva->id,
+                    'data' => $h['data'],
+                    'hora_inicio' => $h['hora_inicio'],
+                    'hora_fim' => $h['hora_fim'],
+                    'link_transmissao' => $h['link_transmissao'],
+                ]);
+            }
+
+            ReservaHistorico::create([
+                'reserva_id' => $reserva->id,
+                'user_id' => null,
+                'status_anterior' => null,
+                'status_novo' => $reserva->status->value,
+                'observacao' => 'Importação inicial das reservas futuras de 2027 da planilha legada.',
+                'created_at' => now(),
+            ]);
+        }
+    }
+}
