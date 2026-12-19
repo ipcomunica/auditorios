@@ -130,8 +130,8 @@ class ReservaController extends Controller
                     ? $request->string('pago_detalhes')->trim()->toString()
                     : null,
                 'publico_estimado' => $request->integer('publico_estimado'),
-                'uso_vao_livre' => $request->boolean('uso_vao_livre'),
-                'coffee_break' => $request->boolean('coffee_break'),
+                'uso_vao_livre' => $auditorio->tem_vao_livre && $request->boolean('uso_vao_livre'),
+                'coffee_break' => $auditorio->tem_copa && $request->boolean('coffee_break'),
                 'recursos' => array_values($request->input('recursos', [])),
                 'recursos_outros' => $request->filled('recursos_outros')
                     ? $request->string('recursos_outros')->trim()->toString()
