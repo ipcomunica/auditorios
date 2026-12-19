@@ -1,9 +1,9 @@
-# Reserva de AuditÃ³rios â€” IPUSP
+# Reserva de Auditórios — IPUSP
 
-Sistema institucional do Instituto de Psicologia da USP (IPComunica / Audiovisual) para solicitaÃ§Ã£o, triagem, aprovaÃ§Ã£o e agenda pÃºblica dos auditÃ³rios **Carolina Bori** e **Aurora Furtado**.
+Sistema institucional do Instituto de Psicologia da USP (IPComunica / Audiovisual) para solicitação, triagem, aprovação e agenda pública dos auditórios **Carolina Bori** e **Aurora Furtado**.
 
-- **Stack:** Laravel 13 Â· PHP 8.4 Â· MariaDB 11 Â· `uspdev/laravel-usp-theme` (skin `ip`) Â· `uspdev/senhaunica-socialite` (sem Replicado)
-- **DomÃ­nio de produÃ§Ã£o previsto:** `https://auditorios.sistemas.ip.usp.br`
+- **Stack:** Laravel 13 · PHP 8.4 · MariaDB 11 · `uspdev/laravel-usp-theme` (skin `ip`) · `uspdev/senhaunica-socialite` (sem Replicado)
+- **Domínio de produção previsto:** `https://auditorios.sistemas.ip.usp.br`
 
 ## Desenvolvimento (stack Docker isolada)
 
@@ -13,7 +13,7 @@ docker compose -f compose.ipcomunica.yml exec app php artisan migrate --seed
 docker compose -f compose.ipcomunica.yml exec app php artisan test
 ```
 
-Durante o desenvolvimento no servidor, o container escuta apenas em `127.0.0.1:8085` (acesso via tÃºnel SSH):
+Durante o desenvolvimento no servidor, o container escuta apenas em `127.0.0.1:8085` (acesso via túnel SSH):
 
 ```powershell
 ssh -L 8085:127.0.0.1:8085 servidor-ipcomunica

@@ -29,7 +29,7 @@
         <i class="fas fa-envelope"></i> {{ Auth::user()->email }} &nbsp; |
         @include('laravel-usp-theme::partials.login_bar.logout_link')
     @else
-        NÃ£o autenticado
+        Não autenticado
         @if (app()->environment('local'))
             | <a href="{{ route('dev.login') }}" class="login_logout_link">Entrar (Dev)</a>
         @elseif (!config('senhaunica.hideLogin'))

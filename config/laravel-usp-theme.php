@@ -21,11 +21,11 @@ $menu = [
         'can' => 'equipe-auditorio',
     ],
     [
-        'text' => '<i class="fas fa-cogs"></i> AdministraÃ§Ã£o',
+        'text' => '<i class="fas fa-cogs"></i> Administração',
         'can' => 'admin',
         'submenu' => [
             [
-                'text' => '<i class="fas fa-building"></i> AuditÃ³rios',
+                'text' => '<i class="fas fa-building"></i> Auditórios',
                 'url' => '/admin/auditorios',
             ],
             [
@@ -33,7 +33,7 @@ $menu = [
                 'url' => '/admin/feriados',
             ],
             [
-                'text' => '<i class="fas fa-sliders-h"></i> ConfiguraÃ§Ãµes',
+                'text' => '<i class="fas fa-sliders-h"></i> Configurações',
                 'url' => '/admin/configuracoes',
             ],
         ],
