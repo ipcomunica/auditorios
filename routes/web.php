@@ -4,6 +4,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 Route::get('/up', function () {
     return response('ok', 200);
@@ -26,18 +28,21 @@ if (app()->environment('local')) {
                 'codpes' => '9000001',
                 'name' => 'Solicitante Teste (Dev)',
                 'email' => 'solicitante.dev@usp.br',
+                'senhaunica_level' => 'user',
                 'roles' => [],
             ],
             'equipe' => [
                 'codpes' => '9000002',
                 'name' => 'Equipe Audiovisual (Dev)',
                 'email' => 'equipe.dev@usp.br',
+                'senhaunica_level' => 'user',
                 'roles' => ['equipe-auditorio'],
             ],
             'admin' => [
                 'codpes' => '9000003',
                 'name' => 'Administrador IPComunica (Dev)',
                 'email' => 'admin.dev@usp.br',
+                'senhaunica_level' => 'admin',
                 'roles' => ['admin', 'equipe-auditorio'],
             ],
         ];
@@ -53,7 +58,16 @@ if (app()->environment('local')) {
             ]
         );
 
+        // Garante permissões padrão do senhaunica-socialite e papéis da app
+        $user->criarPermissoesPadrao();
+        foreach ($dados['roles'] as $roleName) {
+            Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+        }
+
+        $levelPerm = Permission::findOrCreate($dados['senhaunica_level'], User::$hierarquiaNs);
+        $user->syncPermissions([$levelPerm]);
         $user->syncRoles($dados['roles']);
+
         Auth::login($user);
         $request->session()->regenerate();
 
