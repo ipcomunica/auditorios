@@ -1,0 +1,30 @@
+FROM php:8.4-apache
+
+ARG UID=1000
+ARG GID=1000
+
+COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && install-php-extensions @composer pdo_mysql intl zip gd bcmath gmp soap pcntl \
+    && a2enmod rewrite \
+    && groupmod -o -g ${GID} www-data \
+    && usermod -o -u ${UID} -g ${GID} www-data \
+    && mkdir -p /var/www/.composer /var/www/.cache \
+    && chown -R www-data:www-data /var/www/.composer /var/www/.cache
+
+RUN printf '%s\n' \
+    '<VirtualHost *:80>' \
+    '    DocumentRoot /var/www/html/public' \
+    '    <Directory /var/www/html/public>' \
+    '        AllowOverride All' \
+    '        Require all granted' \
+    '    </Directory>' \
+    '    ErrorLog ${APACHE_LOG_DIR}/error.log' \
+    '    CustomLog ${APACHE_LOG_DIR}/access.log combined' \
+    '</VirtualHost>' \
+    > /etc/apache2/sites-available/000-default.conf
+
+WORKDIR /var/www/html

@@ -1,0 +1,67 @@
+services:
+  db:
+    image: mariadb:11
+    container_name: auditorios-db
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 512m
+    environment:
+      TZ: America/Sao_Paulo
+      MARIADB_DATABASE: ${DB_DATABASE:-auditorios}
+      MARIADB_USER: ${DB_USERNAME:-auditorios}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - ./data/mariadb:/var/lib/mysql
+    networks:
+      - auditorios-net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.ipcomunica
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    container_name: auditorios-app
+    restart: unless-stopped
+    cpus: 1.5
+    mem_limit: 1024m
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: America/Sao_Paulo
+    ports:
+      # Apenas loopback no servidor durante desenvolvimento (acesso via tunel SSH)
+      - "127.0.0.1:8085:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker-uploads.ini:/usr/local/etc/php/conf.d/99-uploads.ini:ro
+    networks:
+      - auditorios-net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  auditorios-net:
+    driver: bridge

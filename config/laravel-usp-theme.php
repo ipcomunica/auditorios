@@ -1,116 +1,61 @@
 <?php
 
-$admin = [
-    [
-        'text' => '<i class="fas fa-atom"></i>  SubItem 1',
-        'url' => 'subitem1',
-    ],
-    [
-        'text' => 'SubItem 2',
-        'url' =>  '/subitem2',
-        'can' => 'admin',
-    ],
-    [
-        'type' => 'divider',
-    ],
-    [
-        'type' => 'header',
-        'text' => 'Cabeçalho',
-    ],
-    [
-        'text' => 'SubItem 3',
-        'url' => 'subitem3',
-    ],
-];
-
-$submenu2 = [
-    [
-        'text' => 'SubItem 1',
-        'url' => 'subitem1',
-    ],
-    [
-        'text' => 'SubItem 2',
-        'url' => 'subitem2',
-        'can' => 'admin',
-    ],
-];
-
 $menu = [
     [
-        'text' => '<i class="fas fa-home"></i> Home',
-        'url' => 'home',
+        'text' => '<i class="fas fa-calendar-alt"></i> Agenda',
+        'url' => '/',
     ],
     [
-        # este item de menu será substituido no momento da renderização
-        'key' => 'menu_dinamico',
-    ],
-    [
-        'text' => 'Drop Down',
-        'submenu' => $submenu2,
-        'can' => '',
-    ],
-    [
-        'text' => 'Está logado',
-        'url' => config('app.url') . '/logado', // com caminho absoluto
+        'text' => '<i class="fas fa-plus-circle"></i> Nova Reserva',
+        'url' => '/reservas/create',
         'can' => 'user',
     ],
     [
-        'text' => 'Menu gerente',
-        'url' => 'gerente',
-        'can' => 'gerente',
+        'text' => '<i class="fas fa-list-alt"></i> Minhas Reservas',
+        'url' => '/reservas',
+        'can' => 'user',
     ],
     [
-        'text' => 'Menu admin',
-        'submenu' => $admin,
+        'text' => '<i class="fas fa-tasks"></i> Triagem (Equipe)',
+        'url' => '/equipe/reservas',
+        'can' => 'equipe-auditorio',
+    ],
+    [
+        'text' => '<i class="fas fa-cogs"></i> AdministraÃ§Ã£o',
         'can' => 'admin',
+        'submenu' => [
+            [
+                'text' => '<i class="fas fa-building"></i> AuditÃ³rios',
+                'url' => '/admin/auditorios',
+            ],
+            [
+                'text' => '<i class="fas fa-calendar-times"></i> Feriados e Recessos',
+                'url' => '/admin/feriados',
+            ],
+            [
+                'text' => '<i class="fas fa-sliders-h"></i> ConfiguraÃ§Ãµes',
+                'url' => '/admin/configuracoes',
+            ],
+        ],
     ],
 ];
 
 $right_menu = [
     [
-        // menu utilizado para views da biblioteca senhaunica-socialite.
         'key' => 'senhaunica-socialite',
-    ],
-    [
-        'key' => 'laravel-tools',
-    ],
-    [
-        'text' => '<i class="fas fa-cog"></i>',
-        'title' => 'Configurações',
-        'target' => '_blank',
-        'url' => config('app.url') . '/item1',
-        'align' => 'right',
     ],
 ];
 
-
 return [
-    # valor default para a tag title, dentro da section title.
-    # valor pode ser substituido pela aplicação.
     'title' => config('app.name'),
-
-    # USP_THEME_SKIN deve ser colocado no .env da aplicação
-    'skin' => env('USP_THEME_SKIN', 'uspdev'),
-
-    # chave da sessão. Troque em caso de colisão com outra variável de sessão.
-    'session_key' => 'laravel-usp-theme',
-
-    # usado na tag base, permite usar caminhos relativos nos menus e demais elementos html
-    # na versão 1 era dashboard_url
+    'skin' => env('USP_THEME_SKIN', 'ip'),
+    'session_key' => 'laravel-usp-theme-auditorios',
     'app_url' => config('app.url'),
-
-    # login e logout
     'logout_method' => 'POST',
     'logout_url' => 'logout',
     'login_url' => 'login',
-
-    # menus
     'menu' => $menu,
     'right_menu' => $right_menu,
-
-    # mensagens flash - https://uspdev.github.io/laravel#31-mensagens-flash
     'mensagensFlash' => true,
-
-    # container ou container-fluid
     'container' => 'container-fluid',
 ];

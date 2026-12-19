@@ -21,3 +21,5 @@ public/vendor
 Dockerfile.custom
 
 .ddev
+/data/
+storage/database.sqlite

@@ -1,23 +1,74 @@
 <?php
 
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
+Route::get('/up', function () {
+    return response('ok', 200);
+})->name('health');
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
 
-// Permite usar Gate::check('user')na view 404
-Route::fallback(function(){
-    return view('errors.404');
- });
+if (app()->environment('local')) {
+    Route::get('/dev-login', function () {
+        return view('dev-login');
+    })->name('dev.login');
+
+    Route::post('/dev-login', function (Request $request) {
+        $perfil = $request->input('perfil', 'solicitante');
+
+        $perfis = [
+            'solicitante' => [
+                'codpes' => '9000001',
+                'name' => 'Solicitante Teste (Dev)',
+                'email' => 'solicitante.dev@usp.br',
+                'roles' => [],
+            ],
+            'equipe' => [
+                'codpes' => '9000002',
+                'name' => 'Equipe Audiovisual (Dev)',
+                'email' => 'equipe.dev@usp.br',
+                'roles' => ['equipe-auditorio'],
+            ],
+            'admin' => [
+                'codpes' => '9000003',
+                'name' => 'Administrador IPComunica (Dev)',
+                'email' => 'admin.dev@usp.br',
+                'roles' => ['admin', 'equipe-auditorio'],
+            ],
+        ];
+
+        $dados = $perfis[$perfil] ?? $perfis['solicitante'];
+
+        $user = User::updateOrCreate(
+            ['codpes' => $dados['codpes']],
+            [
+                'name' => $dados['name'],
+                'email' => $dados['email'],
+                'password' => bcrypt('dev-only-unused'),
+            ]
+        );
+
+        $user->syncRoles($dados['roles']);
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('home')->with('alert-success', "Autenticado como {$user->name} (ambiente local).");
+    })->name('dev.login.submit');
+
+    Route::post('/dev-logout', function (Request $request) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home');
+    })->name('dev.logout');
+}
+
+Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
+});
