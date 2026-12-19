@@ -44,7 +44,6 @@ class Reserva extends Model
     public const RECURSOS = [
         'Microfones',
         'Projetor',
-        'Flipchart',
         'Exibição de filmes, música ou Prezi (atenção para direitos autorais)',
         'Videoconferência / Participação remota (Meet/Zoom)',
     ];

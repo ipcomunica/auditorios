@@ -9,7 +9,7 @@
     $auditorioSelecionadoId = (int) old('auditorio_id', 0);
 @endphp
 
-<div class="container py-3" style="max-width: 920px;">
+<div class="container-fluid py-3">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h4 mb-0"><i class="fas fa-plus-circle text-primary"></i> Nova Solicitação de Reserva de Auditório</h1>
         <a href="{{ route('reservas.index') }}" class="btn btn-sm btn-outline-secondary">Minhas Reservas</a>
@@ -337,7 +337,7 @@
                         <div class="custom-control custom-checkbox">
                             <input type="checkbox" class="custom-control-input" id="deseja_divulgacao" name="deseja_divulgacao" value="1" @checked(old('deseja_divulgacao'))>
                             <label class="custom-control-label" for="deseja_divulgacao">
-                                <strong>Está prevista a divulgação deste evento pelo IPComunica</strong>
+                                <strong>Quero divulgar no IPComunica (Sistema de Divulgação)</strong>
                             </label>
                         </div>
                     </div>
@@ -362,9 +362,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="recursos_outros">Outros recursos (opcional)</label>
+                        <label for="recursos_outros">Outros recursos</label>
                         <input type="text" name="recursos_outros" id="recursos_outros" class="form-control"
-                               value="{{ old('recursos_outros') }}" placeholder="Ex.: notebook do auditório, passador de slides, mesa extra...">
+                               value="{{ old('recursos_outros') }}" placeholder="Ex.: flipchart, passador de slides, mesa extra...">
                     </div>
 
                     {{-- 3.5 Anexo de Programação em bloco próprio --}}

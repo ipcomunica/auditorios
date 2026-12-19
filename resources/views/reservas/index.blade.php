@@ -3,7 +3,7 @@
 @section('title', 'Minhas Reservas — ' . config('app.name'))
 
 @section('content')
-<div class="container py-3">
+<div class="container-fluid py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
         <h1 class="h4 mb-0"><i class="fas fa-list-alt text-primary"></i> Minhas Reservas</h1>
         <a href="{{ route('reservas.create') }}" class="btn btn-primary btn-sm">

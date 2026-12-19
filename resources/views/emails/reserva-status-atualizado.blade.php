@@ -32,6 +32,16 @@
             <p><strong>Observação sobre transmissão:</strong> {{ $reserva->transmissao_excecao_motivo }}</p>
         @endif
 
+        @if (!empty($urlDivulgacao))
+            <div style="background: #e7f1ff; border-left: 4px solid #00519D; padding: 12px; margin: 14px 0;">
+                <strong>Divulgação no IPComunica:</strong><br>
+                Você marcou interesse em divulgar este evento. Clique abaixo para continuar o pedido no Sistema de Divulgação já pré-preenchido com os dados da reserva:<br>
+                <a href="{{ $urlDivulgacao }}" style="display: inline-block; margin-top: 8px; padding: 8px 14px; background: #00519D; color: #fff; text-decoration: none; border-radius: 4px;">
+                    Continuar pedido de divulgação no IPComunica
+                </a>
+            </div>
+        @endif
+
         <h3 style="color: #00519D;">Termos para Impressão ou Assinatura Digital</h3>
         <ul>
             <li>

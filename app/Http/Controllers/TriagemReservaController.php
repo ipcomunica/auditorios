@@ -10,12 +10,14 @@ use App\Models\Configuracao;
 use App\Models\Reserva;
 use App\Models\ReservaHistorico;
 use App\Services\ValidacaoReservaService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TriagemReservaController extends Controller
 {
@@ -28,31 +30,8 @@ class TriagemReservaController extends Controller
     {
         $this->authorize('triar', Reserva::class);
 
-        $query = Reserva::query()
-            ->with(['auditorio', 'horarios'])
-            ->latest();
+        $reservas = $this->queryFiltrada($request)->paginate(25)->withQueryString();
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->string('status')->toString());
-        }
-
-        if ($request->filled('auditorio_id')) {
-            $query->where('auditorio_id', $request->integer('auditorio_id'));
-        }
-
-        if ($request->filled('busca')) {
-            $termo = '%' . $request->string('busca')->trim()->toString() . '%';
-            $query->where(function ($q) use ($termo) {
-                $q->where('protocolo', 'like', $termo)
-                    ->orWhere('titulo', 'like', $termo)
-                    ->orWhere('responsavel_nome', 'like', $termo)
-                    ->orWhere('email_contato', 'like', $termo);
-            });
-        }
-
-        $reservas = $query->paginate(25)->withQueryString();
-
-        // Marca quais reservas da página atual têm pré-reservas concorrentes
         $idsComConflito = [];
         foreach ($reservas as $reserva) {
             if (!$reserva->status->estaEmAnalise()) {
@@ -84,6 +63,65 @@ class TriagemReservaController extends Controller
         ]);
     }
 
+    public function exportarCsv(Request $request): StreamedResponse
+    {
+        $this->authorize('triar', Reserva::class);
+
+        $reservas = $this->queryFiltrada($request)->get();
+        $nomeArquivo = 'reservas-auditorios-' . now()->format('Y-m-d_Hi') . '.csv';
+
+        return response()->streamDownload(function () use ($reservas): void {
+            $out = fopen('php://output', 'w');
+            // UTF-8 BOM para abrir acentos corretamente no Excel (Windows)
+            fwrite($out, "\xEF\xBB\xBF");
+
+            fputcsv($out, [
+                'Protocolo',
+                'Status',
+                'Auditório',
+                'Datas e Horários',
+                'Evento',
+                'Responsável',
+                'NUSP',
+                'Departamento',
+                'E-mail',
+                'Telefone',
+                'Público Estimado',
+                'Audiovisual',
+                'Links YouTube',
+                'Quero Divulgar IPComunica',
+                'Criado em',
+            ], ';');
+
+            foreach ($reservas as $r) {
+                $datas = $r->horarios->map(fn ($h) => $h->resumoFormatado())->implode(' | ');
+                $links = implode(' | ', $r->todosLinksYoutube());
+
+                fputcsv($out, [
+                    $r->protocolo,
+                    $r->status->label(),
+                    $r->auditorio->nome,
+                    $datas,
+                    $r->titulo,
+                    $r->responsavel_nome,
+                    $r->responsavel_nusp,
+                    $r->departamentoExibicao(),
+                    $r->email_contato,
+                    $r->telefone,
+                    $r->publico_estimado,
+                    $r->tipoAudiovisualExibicao(),
+                    $links,
+                    $r->deseja_divulgacao ? 'Sim' : 'Não',
+                    $r->created_at?->format('d/m/Y H:i') ?? '',
+                ], ';');
+            }
+
+            fclose($out);
+        }, $nomeArquivo, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
     public function atualizar(TriagemReservaRequest $request, Reserva $reserva): RedirectResponse
     {
         $acao = $request->string('acao')->toString();
@@ -97,7 +135,6 @@ class TriagemReservaController extends Controller
         $reserva->loadMissing('horarios');
 
         DB::transaction(function () use ($request, $reserva, $novoStatus): void {
-            // Revalidação atômica sob lockForUpdate para impedir dupla confirmação simultânea
             if ($novoStatus === StatusReserva::Confirmada) {
                 $slots = $reserva->horarios->map(fn ($h) => [
                     'data' => $h->data->toDateString(),
@@ -179,5 +216,39 @@ class TriagemReservaController extends Controller
         return redirect()
             ->route('reservas.show', $reservaAtualizada)
             ->with('alert-success', "Reserva {$reservaAtualizada->protocolo} atualizada para {$reservaAtualizada->status->label()}.");
+    }
+
+    /**
+     * @return Builder<Reserva>
+     */
+    private function queryFiltrada(Request $request): Builder
+    {
+        $query = Reserva::query()
+            ->with(['auditorio', 'horarios'])
+            ->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status')->toString());
+        }
+
+        if ($request->filled('auditorio_id')) {
+            $query->where('auditorio_id', $request->integer('auditorio_id'));
+        }
+
+        if ($request->boolean('deseja_divulgacao')) {
+            $query->where('deseja_divulgacao', true);
+        }
+
+        if ($request->filled('busca')) {
+            $termo = '%' . $request->string('busca')->trim()->toString() . '%';
+            $query->where(function ($q) use ($termo) {
+                $q->where('protocolo', 'like', $termo)
+                    ->orWhere('titulo', 'like', $termo)
+                    ->orWhere('responsavel_nome', 'like', $termo)
+                    ->orWhere('email_contato', 'like', $termo);
+            });
+        }
+
+        return $query;
     }
 }

@@ -16,7 +16,7 @@ class HomeAndPermissionsTest extends TestCase
     public function test_visitante_acessa_home_e_healthcheck(): void
     {
         $this->get('/up')->assertOk()->assertSee('ok');
-        $this->get('/')->assertOk()->assertSee('Sistema de Reserva de Auditórios');
+        $this->get('/')->assertOk()->assertSee('Reserva de Auditórios');
     }
 
     public function test_solicitante_autenticado_renderiza_home_sem_erro_de_guard(): void

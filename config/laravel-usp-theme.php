@@ -1,9 +1,8 @@
 <?php
 
-// Menu da Fase 1: apenas rotas ativas e testadas (itens de /admin entram na Fase 2).
 $menu = [
     [
-        'text' => '<i class="fas fa-home"></i> Início',
+        'text' => '<i class="fas fa-calendar-alt"></i> Agenda',
         'url' => '/',
     ],
     [
@@ -20,6 +19,24 @@ $menu = [
         'text' => '<i class="fas fa-tasks"></i> Triagem (Equipe)',
         'url' => '/equipe/reservas',
         'can' => 'equipe-auditorio',
+    ],
+    [
+        'text' => '<i class="fas fa-cogs"></i> Administração',
+        'can' => 'admin',
+        'submenu' => [
+            [
+                'text' => '<i class="fas fa-building"></i> Auditórios',
+                'url' => '/admin/auditorios',
+            ],
+            [
+                'text' => '<i class="fas fa-calendar-times"></i> Feriados e Recessos',
+                'url' => '/admin/feriados',
+            ],
+            [
+                'text' => '<i class="fas fa-sliders-h"></i> Configurações',
+                'url' => '/admin/configuracoes',
+            ],
+        ],
     ],
 ];
 

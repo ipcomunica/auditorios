@@ -6,21 +6,24 @@
 <div class="container-fluid py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
         <h1 class="h4 mb-0"><i class="fas fa-tasks text-primary"></i> Painel de Triagem — Equipe Audiovisual</h1>
-        <div class="small">
+        <div class="d-flex flex-wrap align-items-center mt-2 mt-md-0">
             @foreach ($statusOpcoes as $valor => $rotulo)
                 @php($qtd = $contadores[$valor] ?? 0)
                 <a href="{{ route('equipe.reservas.index', ['status' => $valor]) }}"
-                   class="badge {{ \App\Enums\StatusReserva::from($valor)->badgeClass() }} p-2 mr-1">
+                   class="badge {{ \App\Enums\StatusReserva::from($valor)->badgeClass() }} p-2 mr-1 mb-1">
                     {{ $rotulo }}: {{ $qtd }}
                 </a>
             @endforeach
+            <a href="{{ route('equipe.reservas.exportar', request()->query()) }}" class="btn btn-sm btn-outline-success ml-2 mb-1">
+                <i class="fas fa-file-csv"></i> Exportar CSV
+            </a>
         </div>
     </div>
 
     <div class="card shadow-sm mb-3">
         <div class="card-body py-2">
             <form method="GET" action="{{ route('equipe.reservas.index') }}" class="form-row align-items-end">
-                <div class="col-md-3 mb-2 mb-md-0">
+                <div class="col-md-2 mb-2 mb-md-0">
                     <label class="small mb-0">Status</label>
                     <select name="status" class="form-control form-control-sm">
                         <option value="">Todos</option>
@@ -29,7 +32,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-3 mb-2 mb-md-0">
+                <div class="col-md-2 mb-2 mb-md-0">
                     <label class="small mb-0">Auditório</label>
                     <select name="auditorio_id" class="form-control form-control-sm">
                         <option value="">Todos</option>
@@ -41,6 +44,15 @@
                 <div class="col-md-4 mb-2 mb-md-0">
                     <label class="small mb-0">Busca (protocolo, evento, responsável ou e-mail)</label>
                     <input type="text" name="busca" class="form-control form-control-sm" value="{{ request('busca') }}">
+                </div>
+                <div class="col-md-2 mb-2 mb-md-0">
+                    <div class="custom-control custom-checkbox pb-1">
+                        <input type="checkbox" class="custom-control-input" id="filtro_divulgacao"
+                               name="deseja_divulgacao" value="1" @checked(request()->boolean('deseja_divulgacao'))>
+                        <label class="custom-control-label small" for="filtro_divulgacao">
+                            Quer divulgação
+                        </label>
+                    </div>
                 </div>
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
@@ -59,7 +71,7 @@
                         <th>Auditório</th>
                         <th>Datas / Horários</th>
                         <th>Evento / Responsável</th>
-                        <th>AV / YouTube</th>
+                        <th>AV / Divulgação</th>
                         <th>Status</th>
                         <th class="text-right">Triagem</th>
                     </tr>
@@ -103,8 +115,9 @@
                                     @endif
                                 @elseif ($reserva->possui_audiovisual)
                                     <span class="badge badge-light border">Gravação</span>
-                                @else
-                                    <span class="text-muted">—</span>
+                                @endif
+                                @if ($reserva->deseja_divulgacao)
+                                    <div><span class="badge badge-primary mt-1"><i class="fas fa-bullhorn"></i> Divulgação</span></div>
                                 @endif
                             </td>
                             <td class="text-nowrap">

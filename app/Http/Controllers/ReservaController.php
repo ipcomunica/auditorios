@@ -13,6 +13,7 @@ use App\Models\Configuracao;
 use App\Models\Reserva;
 use App\Models\ReservaHistorico;
 use App\Models\ReservaHorario;
+use App\Services\IntegracaoDivulgaService;
 use App\Services\ValidacaoReservaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,8 @@ use Illuminate\View\View;
 class ReservaController extends Controller
 {
     public function __construct(
-        private ValidacaoReservaService $validacao
+        private ValidacaoReservaService $validacao,
+        private IntegracaoDivulgaService $integracaoDivulga
     ) {
     }
 
@@ -71,14 +73,12 @@ class ReservaController extends Controller
         $auditorio = Auditorio::findOrFail($request->integer('auditorio_id'));
         $horarios = $this->validacao->normalizarHorarios($request->input('horarios', []));
 
-        // Avalia regras suaves (antecedência 8d, fim de semana, feriado, 08h-18h, lotação)
         $alertas = $this->validacao->avaliarRegrasSuaves(
             $auditorio,
             $horarios,
             $request->integer('publico_estimado')
         );
 
-        // Fluxo em 2 passos: exibe aviso e exige confirmação consciente para enviar como Recusada Automaticamente
         if (!empty($alertas) && !$request->boolean('confirmar_envio_com_recusa')) {
             return back()
                 ->withInput($request->except(['programacao', 'thumbnail']))
@@ -220,10 +220,15 @@ class ReservaController extends Controller
         $conflitosPreReservas = $this->validacao->conflitosPreReservas($reserva->auditorio_id, $slots, $reserva->id);
         $conflitosConfirmados = $this->validacao->conflitosConfirmados($reserva->auditorio_id, $slots, $reserva->id);
 
+        $urlDivulgacao = ($reserva->deseja_divulgacao && $reserva->status === StatusReserva::Confirmada)
+            ? $this->integracaoDivulga->montarUrlDivulgacao($reserva)
+            : null;
+
         return view('reservas.show', [
             'reserva' => $reserva,
             'conflitosPreReservas' => $conflitosPreReservas,
             'conflitosConfirmados' => $conflitosConfirmados,
+            'urlDivulgacao' => $urlDivulgacao,
         ]);
     }
 
@@ -268,9 +273,16 @@ class ReservaController extends Controller
     public function termoResponsabilidade(Reserva $reserva): View
     {
         $this->authorize('view', $reserva);
-
         $reserva->load(['auditorio', 'horarios']);
 
         return view('reservas.termo-responsabilidade', compact('reserva'));
+    }
+
+    public function ficha(Reserva $reserva): View
+    {
+        $this->authorize('view', $reserva);
+        $reserva->load(['auditorio', 'horarios', 'decisor']);
+
+        return view('reservas.ficha', compact('reserva'));
     }
 }

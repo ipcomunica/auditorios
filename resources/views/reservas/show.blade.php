@@ -3,7 +3,7 @@
 @section('title', "Reserva {$reserva->protocolo} — " . config('app.name'))
 
 @section('content')
-<div class="container py-3" style="max-width: 1040px;">
+<div class="container-fluid py-3">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
         <div>
             <h1 class="h4 mb-1">
@@ -15,7 +15,10 @@
             </span>
         </div>
         <div class="mt-2 mt-md-0">
-            <a href="{{ route('reservas.termo-responsabilidade', $reserva) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+            <a href="{{ route('reservas.ficha', $reserva) }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                <i class="fas fa-clipboard-list"></i> Ficha da Reserva (PDF)
+            </a>
+            <a href="{{ route('reservas.termo-responsabilidade', $reserva) }}" target="_blank" class="btn btn-sm btn-outline-primary ml-1">
                 <i class="fas fa-print"></i> Termo de Responsabilidade (PDF)
             </a>
             <a href="{{ url('/documentos/termo-cessao-imagem-ipusp.docx') }}" class="btn btn-sm btn-outline-secondary ml-1">
@@ -23,6 +26,31 @@
             </a>
         </div>
     </div>
+
+    {{-- Card de Integração Desacoplada com Divulga IPComunica (Caminho B) --}}
+    @if ($urlDivulgacao)
+        <div class="alert alert-primary border-primary shadow-sm d-flex flex-wrap justify-content-between align-items-center">
+            <div class="mb-2 mb-md-0">
+                <strong><i class="fas fa-bullhorn"></i> Divulgação no IPComunica liberada!</strong>
+                <div class="small">
+                    Como sua reserva está confirmada, clique ao lado para continuar o pedido no Sistema de Divulgação já pré-preenchido com os dados do evento
+                    @if (!empty($reserva->todosLinksYoutube()))
+                        (incluindo o link do YouTube).
+                    @else
+                        (título, auditório, datas e contato).
+                    @endif
+                </div>
+            </div>
+            <a href="{{ $urlDivulgacao }}" target="_blank" rel="noopener" class="btn btn-primary font-weight-bold">
+                <i class="fas fa-external-link-alt"></i> Continuar no Divulga IPComunica
+            </a>
+        </div>
+    @elseif ($reserva->deseja_divulgacao && $reserva->status->estaEmAnalise())
+        <div class="alert alert-light border small">
+            <i class="fas fa-bullhorn text-primary"></i>
+            Você marcou <strong>Quero divulgar no IPComunica</strong>. Assim que a reserva for <strong>Confirmada</strong>, o botão para continuar o pedido no Sistema de Divulgação já pré-preenchido (com o link do YouTube, se aplicável) será liberado aqui e no e-mail de confirmação.
+        </div>
+    @endif
 
     @if ($errors->any())
         <div class="alert alert-danger">
@@ -162,8 +190,12 @@
 
                         <dt class="col-sm-4">Espaços / Apoio</dt>
                         <dd class="col-sm-8">
-                            Vão Livre: <strong>{{ $reserva->uso_vao_livre ? 'Sim' : 'Não' }}</strong> ·
-                            Coffee-break: <strong>{{ $reserva->coffee_break ? 'Sim' : 'Não' }}</strong> ·
+                            @if ($reserva->auditorio->tem_vao_livre)
+                                Vão Livre: <strong>{{ $reserva->uso_vao_livre ? 'Sim' : 'Não' }}</strong> ·
+                            @endif
+                            @if ($reserva->auditorio->tem_copa)
+                                Coffee-break: <strong>{{ $reserva->coffee_break ? 'Sim' : 'Não' }}</strong> ·
+                            @endif
                             Divulgação IPComunica: <strong>{{ $reserva->deseja_divulgacao ? 'Sim' : 'Não' }}</strong>
                         </dd>
 
@@ -229,7 +261,6 @@
         </div>
 
         <div class="col-lg-5">
-            {{-- Painel de Triagem (somente Equipe) --}}
             @can('triar', $reserva)
                 <div class="card shadow-sm border-primary mb-3">
                     <div class="card-header bg-primary text-white font-weight-bold">
@@ -242,7 +273,7 @@
 
                             @if ($reserva->exigeLinkYoutube())
                                 <div class="alert alert-info small py-2">
-                                    <i class="fas fa-youtube"></i>
+                                    <i class="fas fa-video"></i>
                                     <strong>Transmissão ao vivo solicitada:</strong> para <strong>Confirmar</strong>, informe pelo menos um link do YouTube abaixo (ou marque a exceção justificada).
                                 </div>
 
@@ -307,7 +338,6 @@
                 </div>
             @endcan
 
-            {{-- Cancelamento pelo solicitante --}}
             @if ($reserva->status->podeSerCanceladaPeloSolicitante())
                 @can('cancel', $reserva)
                     <div class="card shadow-sm mb-3">
@@ -332,7 +362,6 @@
                 @endcan
             @endif
 
-            {{-- Histórico --}}
             <div class="card shadow-sm">
                 <div class="card-header bg-light font-weight-bold small">Histórico de Movimentações</div>
                 <ul class="list-group list-group-flush small">
